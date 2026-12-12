@@ -2,10 +2,13 @@ import { useState } from 'react';
 import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import api, { zaglavljeSaTokenom } from './api';
 import Navigacija from './components/Navigacija';
+import ZasticenaRuta from './components/ZasticenaRuta';
 import Nekretnine from './pages/Nekretnine';
 import DetaljiNekretnine from './pages/DetaljiNekretnine';
 import Prijava from './pages/Prijava';
 import Registracija from './pages/Registracija';
+import Razgledanja from './pages/Razgledanja';
+import Ugovori from './pages/Ugovori';
 
 function App() {
   const [korisnik, setKorisnik] = useState(JSON.parse(localStorage.getItem('korisnik')));
@@ -35,9 +38,25 @@ function App() {
       <div className="container">
         <Routes>
           <Route path="/" element={<Nekretnine />} />
-          <Route path="/nekretnine/:id" element={<DetaljiNekretnine />} />
+          <Route path="/nekretnine/:id" element={<DetaljiNekretnine korisnik={korisnik} />} />
           <Route path="/prijava" element={<Prijava naPrijavu={sacuvajPrijavu} />} />
           <Route path="/registracija" element={<Registracija />} />
+          <Route
+            path="/razgledanja"
+            element={
+              <ZasticenaRuta korisnik={korisnik} uloge={['admin', 'agent', 'klijent']}>
+                <Razgledanja korisnik={korisnik} />
+              </ZasticenaRuta>
+            }
+          />
+          <Route
+            path="/ugovori"
+            element={
+              <ZasticenaRuta korisnik={korisnik} uloge={['admin', 'agent', 'klijent']}>
+                <Ugovori />
+              </ZasticenaRuta>
+            }
+          />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </div>

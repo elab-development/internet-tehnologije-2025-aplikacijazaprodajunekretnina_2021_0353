@@ -3,6 +3,16 @@ export const statusiNekretnine = {
   prodata: 'Prodata'
 };
 
+export const statusiRazgledanja = {
+  na_cekanju: 'Na čekanju',
+  potvrdjeno: 'Potvrđeno',
+  odbijeno: 'Odbijeno'
+};
+
 export function formatirajCenu(cena) {
   return cena.toLocaleString('sr-RS') + ' €';
+}
+
+export function formatirajDatum(datum) {
+  return new Date(datum).toLocaleDateString('sr-RS');
 }
