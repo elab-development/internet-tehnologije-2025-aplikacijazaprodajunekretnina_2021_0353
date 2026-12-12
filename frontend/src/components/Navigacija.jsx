@@ -9,6 +9,9 @@ function Navigacija({ korisnik, naOdjavu }) {
       </Link>
       <div className="nav-links">
         <Link to="/">Nekretnine</Link>
+        {korisnik && korisnik.uloga === 'agent' && (
+          <Link to="/moje-nekretnine">Moje nekretnine</Link>
+        )}
         {korisnik && <Link to="/razgledanja">Razgledanja</Link>}
         {korisnik && <Link to="/ugovori">Ugovori</Link>}
         {!korisnik && <Link to="/prijava">Prijava</Link>}

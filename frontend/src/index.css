@@ -169,6 +169,15 @@ h2 {
   font-size: 14px;
 }
 
+.form-row {
+  display: flex;
+  gap: 12px;
+}
+
+.form-row .input-field {
+  flex: 1;
+}
+
 .error {
   padding: 8px 12px;
   border-radius: 6px;
@@ -331,6 +340,17 @@ h2 {
 }
 
 /* tabele */
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.page-header h1 {
+  margin: 0;
+}
 
 .table {
   width: 100%;
