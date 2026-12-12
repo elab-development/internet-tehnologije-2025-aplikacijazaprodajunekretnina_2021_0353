@@ -1,0 +1,558 @@
+openapi: 3.0.0
+info:
+  title: DomusCRM API
+  description: REST API za CRM aplikaciju agencije za prodaju nekretnina
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:3000/api
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    Poruka:
+      type: object
+      properties:
+        poruka:
+          type: string
+
+    Korisnik:
+      type: object
+      properties:
+        id:
+          type: integer
+        ime:
+          type: string
+        email:
+          type: string
+        telefon:
+          type: string
+        uloga:
+          type: string
+          enum: [admin, agent, klijent]
+
+    TipNekretnine:
+      type: object
+      properties:
+        id:
+          type: integer
+        naziv:
+          type: string
+
+    Nekretnina:
+      type: object
+      properties:
+        id:
+          type: integer
+        naziv:
+          type: string
+        opis:
+          type: string
+        grad:
+          type: string
+        adresa:
+          type: string
+        cena:
+          type: integer
+        povrsina:
+          type: integer
+        status:
+          type: string
+          enum: [dostupna, prodata]
+        slikaUrl:
+          type: string
+        tipId:
+          type: integer
+        agentId:
+          type: integer
+
+    NekretninaUnos:
+      type: object
+      required: [naziv, grad, cena, povrsina, tipId]
+      properties:
+        naziv:
+          type: string
+          example: Trosoban stan na Zvezdari
+        opis:
+          type: string
+          example: Stan na drugom spratu, sa terasom
+        grad:
+          type: string
+          example: Beograd
+        adresa:
+          type: string
+          example: Bulevar kralja Aleksandra 200
+        cena:
+          type: integer
+          example: 160000
+        povrsina:
+          type: integer
+          example: 75
+        slikaUrl:
+          type: string
+        tipId:
+          type: integer
+          example: 1
+
+    Razgledanje:
+      type: object
+      properties:
+        id:
+          type: integer
+        datum:
+          type: string
+          format: date
+        status:
+          type: string
+          enum: [na_cekanju, potvrdjeno, odbijeno]
+        napomena:
+          type: string
+        nekretninaId:
+          type: integer
+        klijentId:
+          type: integer
+
+    Ugovor:
+      type: object
+      properties:
+        id:
+          type: integer
+        cena:
+          type: integer
+        datum:
+          type: string
+          format: date
+        nekretninaId:
+          type: integer
+        klijentId:
+          type: integer
+        agentId:
+          type: integer
+
+paths:
+  /registracija:
+    post:
+      tags: [Autentifikacija]
+      summary: Registracija novog korisnika (uloga klijent)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ime, email, lozinka]
+              properties:
+                ime:
+                  type: string
+                  example: Milica Milić
+                email:
+                  type: string
+                  example: milica@gmail.com
+                lozinka:
+                  type: string
+                  example: lozinka123
+                telefon:
+                  type: string
+                  example: "0641234567"
+      responses:
+        "201":
+          description: Korisnik je registrovan
+        "400":
+          description: Podaci nisu ispravni ili email već postoji
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Poruka"
+
+  /prijava:
+    post:
+      tags: [Autentifikacija]
+      summary: Prijava korisnika
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, lozinka]
+              properties:
+                email:
+                  type: string
+                  example: marko@domus.rs
+                lozinka:
+                  type: string
+                  example: agent123
+      responses:
+        "200":
+          description: Vraća token i podatke o korisniku
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                  korisnik:
+                    $ref: "#/components/schemas/Korisnik"
+        "401":
+          description: Pogrešan email ili lozinka
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Poruka"
+
+  /odjava:
+    post:
+      tags: [Autentifikacija]
+      summary: Odjava korisnika
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Uspešna odjava
+        "401":
+          description: Korisnik nije prijavljen
+
+  /nekretnine:
+    get:
+      tags: [Nekretnine]
+      summary: Lista svih nekretnina
+      responses:
+        "200":
+          description: Lista nekretnina
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Nekretnina"
+    post:
+      tags: [Nekretnine]
+      summary: Dodavanje nekretnine (agent)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NekretninaUnos"
+      responses:
+        "201":
+          description: Nekretnina je dodata
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Nekretnina"
+        "400":
+          description: Podaci nisu ispravni
+        "401":
+          description: Korisnik nije prijavljen
+        "403":
+          description: Korisnik nema dozvolu
+
+  /nekretnine/{id}:
+    get:
+      tags: [Nekretnine]
+      summary: Detalji jedne nekretnine
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Nekretnina
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Nekretnina"
+        "404":
+          description: Nekretnina nije pronađena
+    put:
+      tags: [Nekretnine]
+      summary: Izmena nekretnine (agent, samo svoje)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NekretninaUnos"
+      responses:
+        "200":
+          description: Nekretnina je izmenjena
+        "401":
+          description: Korisnik nije prijavljen
+        "403":
+          description: Korisnik nema dozvolu
+        "404":
+          description: Nekretnina nije pronađena
+    delete:
+      tags: [Nekretnine]
+      summary: Brisanje nekretnine (agent, samo svoje)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Nekretnina je obrisana
+        "400":
+          description: Prodata nekretnina ne može da se obriše
+        "401":
+          description: Korisnik nije prijavljen
+        "403":
+          description: Korisnik nema dozvolu
+        "404":
+          description: Nekretnina nije pronađena
+
+  /tipovi-nekretnina:
+    get:
+      tags: [Tipovi nekretnina]
+      summary: Lista tipova nekretnina
+      responses:
+        "200":
+          description: Lista tipova
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TipNekretnine"
+    post:
+      tags: [Tipovi nekretnina]
+      summary: Dodavanje tipa (admin)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [naziv]
+              properties:
+                naziv:
+                  type: string
+                  example: Garaža
+      responses:
+        "201":
+          description: Tip je dodat
+        "401":
+          description: Korisnik nije prijavljen
+        "403":
+          description: Korisnik nema dozvolu
+
+  /tipovi-nekretnina/{id}:
+    delete:
+      tags: [Tipovi nekretnina]
+      summary: Brisanje tipa (admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Tip je obrisan
+        "400":
+          description: Tip se koristi i ne može da se obriše
+        "404":
+          description: Tip nije pronađen
+
+  /razgledanja:
+    get:
+      tags: [Razgledanja]
+      summary: Lista razgledanja (klijent vidi svoja, agent za svoje nekretnine, admin sva)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Lista razgledanja
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Razgledanje"
+        "401":
+          description: Korisnik nije prijavljen
+    post:
+      tags: [Razgledanja]
+      summary: Zakazivanje razgledanja (klijent)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nekretninaId, datum]
+              properties:
+                nekretninaId:
+                  type: integer
+                  example: 1
+                datum:
+                  type: string
+                  format: date
+                  example: "2026-12-15"
+                napomena:
+                  type: string
+                  example: Može posle 17h
+      responses:
+        "201":
+          description: Razgledanje je zakazano
+        "400":
+          description: Podaci nisu ispravni ili je nekretnina prodata
+        "401":
+          description: Korisnik nije prijavljen
+        "403":
+          description: Korisnik nema dozvolu
+
+  /razgledanja/{id}:
+    put:
+      tags: [Razgledanja]
+      summary: Potvrda ili odbijanje razgledanja (agent)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [potvrdjeno, odbijeno]
+      responses:
+        "200":
+          description: Status je promenjen
+        "403":
+          description: Korisnik nema dozvolu
+        "404":
+          description: Razgledanje nije pronađeno
+
+  /ugovori:
+    get:
+      tags: [Ugovori]
+      summary: Lista ugovora (klijent i agent vide svoje, admin sve)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Lista ugovora
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Ugovor"
+        "401":
+          description: Korisnik nije prijavljen
+    post:
+      tags: [Ugovori]
+      summary: Kreiranje ugovora iz potvrđenog razgledanja (agent)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [razgledanjeId, cena]
+              properties:
+                razgledanjeId:
+                  type: integer
+                  example: 1
+                cena:
+                  type: integer
+                  example: 140000
+      responses:
+        "201":
+          description: Ugovor je kreiran, nekretnina dobija status prodata
+        "400":
+          description: Razgledanje nije potvrđeno ili je nekretnina već prodata
+        "403":
+          description: Korisnik nema dozvolu
+        "404":
+          description: Razgledanje nije pronađeno
+
+  /korisnici:
+    get:
+      tags: [Korisnici]
+      summary: Lista korisnika (admin)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Lista korisnika
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Korisnik"
+        "403":
+          description: Korisnik nema dozvolu
+
+  /korisnici/{id}:
+    put:
+      tags: [Korisnici]
+      summary: Promena uloge korisnika (admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [uloga]
+              properties:
+                uloga:
+                  type: string
+                  enum: [admin, agent, klijent]
+      responses:
+        "200":
+          description: Uloga je promenjena
+        "400":
+          description: Uloga nije ispravna
+        "404":
+          description: Korisnik nije pronađen

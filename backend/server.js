@@ -1,5 +1,7 @@
 const express = require('express');
 const cors = require('cors');
+const swaggerUi = require('swagger-ui-express');
+const YAML = require('yamljs');
 const { sequelize } = require('./models');
 
 const authRoutes = require('./routes/authRoutes');
@@ -14,6 +16,9 @@ const PORT = process.env.PORT || 3000;
 
 app.use(cors());
 app.use(express.json());
+
+const swaggerDokument = YAML.load('./swagger.yaml');
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDokument));
 
 app.use('/api', authRoutes);
 app.use('/api/nekretnine', nekretninaRoutes);
