@@ -14,6 +14,7 @@ function Navigacija({ korisnik, naOdjavu }) {
         )}
         {korisnik && <Link to="/razgledanja">Razgledanja</Link>}
         {korisnik && <Link to="/ugovori">Ugovori</Link>}
+        {korisnik && korisnik.uloga === 'admin' && <Link to="/admin">Admin</Link>}
         {!korisnik && <Link to="/prijava">Prijava</Link>}
         {!korisnik && <Link to="/registracija">Registracija</Link>}
         {korisnik && <span className="nav-user">{korisnik.ime}</span>}

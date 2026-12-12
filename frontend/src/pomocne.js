@@ -9,6 +9,12 @@ export const statusiRazgledanja = {
   odbijeno: 'Odbijeno'
 };
 
+export const naziviUloga = {
+  admin: 'Admin',
+  agent: 'Agent',
+  klijent: 'Klijent'
+};
+
 export function formatirajCenu(cena) {
   return cena.toLocaleString('sr-RS') + ' €';
 }

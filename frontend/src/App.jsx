@@ -10,6 +10,7 @@ import Registracija from './pages/Registracija';
 import Razgledanja from './pages/Razgledanja';
 import Ugovori from './pages/Ugovori';
 import MojeNekretnine from './pages/MojeNekretnine';
+import Admin from './pages/Admin';
 
 function App() {
   const [korisnik, setKorisnik] = useState(JSON.parse(localStorage.getItem('korisnik')));
@@ -63,6 +64,14 @@ function App() {
             element={
               <ZasticenaRuta korisnik={korisnik} uloge={['agent']}>
                 <MojeNekretnine korisnik={korisnik} />
+              </ZasticenaRuta>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <ZasticenaRuta korisnik={korisnik} uloge={['admin']}>
+                <Admin korisnik={korisnik} />
               </ZasticenaRuta>
             }
           />

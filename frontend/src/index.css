@@ -136,7 +136,8 @@ h2 {
 
 .input-field input,
 .input-field select,
-.input-field textarea {
+.input-field textarea,
+.table select {
   padding: 8px 10px;
   border: 1px solid #bcccdc;
   border-radius: 6px;
@@ -176,6 +177,17 @@ h2 {
 
 .form-row .input-field {
   flex: 1;
+}
+
+.inline-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.inline-form .input-field {
+  margin-bottom: 0;
 }
 
 .error {
@@ -372,6 +384,10 @@ h2 {
   background-color: #1b3a57;
   color: white;
   font-size: 14px;
+}
+
+.table-small {
+  max-width: 480px;
 }
 
 .actions {
